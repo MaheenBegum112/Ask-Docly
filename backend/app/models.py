@@ -29,3 +29,21 @@ class DeleteResponse(BaseModel):
 
 class HealthResponse(BaseModel):
     status: str
+
+
+class AskRequest(BaseModel):
+    question: str
+
+
+class Citation(BaseModel):
+    document: str
+    page: int
+    snippet: str
+
+
+class AskResponse(BaseModel):
+    answer: str
+    citations: list[Citation]
+    refused: bool
+    retrieval_mode: str
+    latency_ms: int

@@ -1,13 +1,23 @@
 from pathlib import Path
+import time
 import uuid
 
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+from app.generation.gemini_client import generate_grounded_answer
 from app.ingestion.chunker import chunk_pages
 from app.ingestion.pdf_extractor import extract_pdf_pages
-from app.models import DeleteResponse, DocumentInfo, HealthResponse, UploadResponse
+from app.models import (
+    AskRequest,
+    AskResponse,
+    DeleteResponse,
+    DocumentInfo,
+    HealthResponse,
+    UploadResponse,
+)
+from app.retrieval.retriever import retrieve_chunks
 from app.session import DocumentRecord, session_store
 
 ALLOWED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg"}
@@ -113,3 +123,38 @@ def delete_document(
     if not deleted:
         raise HTTPException(status_code=404, detail="Document not found in this session.")
     return DeleteResponse(deleted=document_id)
+
+
+@app.post("/ask", response_model=AskResponse)
+def ask_question(
+    payload: AskRequest,
+    x_session_id: str | None = Header(default=None),
+) -> AskResponse:
+    session_id = _require_session(x_session_id)
+    question = payload.question.strip()
+    if not question:
+        raise HTTPException(status_code=400, detail="Question cannot be empty.")
+
+    start = time.perf_counter()
+    chunks = session_store.get_chunks(session_id)
+    retrieved = retrieve_chunks(
+        query=question,
+        chunks=chunks,
+        mode=settings.retrieval_mode,
+        top_k=5,
+    )
+    top_chunks = [chunk for chunk, _score in retrieved]
+
+    try:
+        answer, citations, refused = generate_grounded_answer(question, top_chunks)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    latency_ms = int((time.perf_counter() - start) * 1000)
+    return AskResponse(
+        answer=answer,
+        citations=citations,
+        refused=refused,
+        retrieval_mode=settings.retrieval_mode,
+        latency_ms=latency_ms,
+    )
