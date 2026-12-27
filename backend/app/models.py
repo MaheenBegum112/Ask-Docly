@@ -47,3 +47,15 @@ class AskResponse(BaseModel):
     refused: bool
     retrieval_mode: str
     latency_ms: int
+
+
+class FeedbackRequest(BaseModel):
+    helpful: bool
+    comment: str = ""
+    save_qa: bool = False
+    question: str | None = None
+    answer: str | None = None
+
+
+class FeedbackResponse(BaseModel):
+    status: str

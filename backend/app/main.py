@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import time
 import uuid
@@ -15,6 +16,8 @@ from app.models import (
     AskResponse,
     DeleteResponse,
     DocumentInfo,
+    FeedbackRequest,
+    FeedbackResponse,
     HealthResponse,
     UploadResponse,
 )
@@ -159,3 +162,27 @@ def ask_question(
         retrieval_mode=settings.retrieval_mode,
         latency_ms=latency_ms,
     )
+
+
+@app.post("/feedback", response_model=FeedbackResponse, status_code=201)
+def submit_feedback(
+    payload: FeedbackRequest,
+    x_session_id: str | None = Header(default=None),
+) -> FeedbackResponse:
+    session_id = _require_session(x_session_id)
+    record = {
+        "session_id": session_id,
+        "helpful": payload.helpful,
+        "comment": payload.comment.strip(),
+        "save_qa": payload.save_qa,
+    }
+    if payload.save_qa:
+        record["question"] = payload.question
+        record["answer"] = payload.answer
+
+    feedback_dir = Path("feedback_data")
+    feedback_dir.mkdir(exist_ok=True)
+    with (feedback_dir / "feedback.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record) + "\n")
+
+    return FeedbackResponse(status="recorded")
