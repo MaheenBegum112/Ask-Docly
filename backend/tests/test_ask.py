@@ -31,7 +31,8 @@ def test_ask_refuses_when_no_documents():
     assert data["citations"] == []
 
 
-def test_ask_returns_grounded_answer_with_verified_citations():
+def test_ask_returns_grounded_answer_with_verified_citations(monkeypatch):
+    monkeypatch.setattr("app.main.settings.retrieval_mode", "bm25")
     pdf_bytes = _make_pdf_bytes("Backpropagation computes gradients using the chain rule.")
     client.post(
         "/upload",
