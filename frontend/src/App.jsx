@@ -106,29 +106,8 @@ export default function App() {
         </div>
       </section>
 
-      {/* Main Workspace */}
-      <main id="workspace" ref={workspaceRef} className="mx-auto w-full max-w-7xl px-6 py-14 lg:px-12">
-        <div className="grid gap-8 lg:grid-cols-3">
-          <div className="space-y-5 lg:col-span-1">
-            <UploadPanel onUploaded={refreshDocuments} />
-            <DocumentList
-              documents={documents}
-              loading={loadingDocs}
-              onDelete={handleDelete}
-            />
-            {error && (
-              <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
-            )}
-          </div>
-
-          <div className="lg:col-span-2">
-            <ChatPanel hasDocuments={documents.length > 0} />
-          </div>
-        </div>
-      </main>
-
-      {/* 3-Card Feature Strip */}
-      <section id="features" className="w-full border-t border-slate-100 bg-slate-50/60 px-6 py-16 lg:px-12">
+      {/* 3-Card Feature Strip (directly below Hero, matching XportConnect) */}
+      <section id="features" className="w-full bg-white px-6 py-16 lg:px-12">
         <div className="mx-auto max-w-7xl">
           <div className="text-center">
             <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
@@ -181,6 +160,27 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      {/* Main Workspace */}
+      <main id="workspace" ref={workspaceRef} className="w-full border-t border-slate-100 bg-slate-50/60 px-6 py-14 lg:px-12">
+        <div className="mx-auto grid w-full max-w-7xl gap-8 lg:grid-cols-3">
+          <div className="space-y-5 lg:col-span-1">
+            <UploadPanel onUploaded={refreshDocuments} />
+            <DocumentList
+              documents={documents}
+              loading={loadingDocs}
+              onDelete={handleDelete}
+            />
+            {error && (
+              <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
+            )}
+          </div>
+
+          <div className="lg:col-span-2">
+            <ChatPanel hasDocuments={documents.length > 0} />
+          </div>
+        </div>
+      </main>
     </div>
   );
 }
