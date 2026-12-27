@@ -25,7 +25,7 @@ export default function UploadPanel({ onUploaded }) {
     <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <h2 className="text-sm font-semibold text-slate-800">Upload Study Notes</h2>
       <p className="mt-1 text-xs text-slate-500">PDF, PNG, JPG, or JPEG (max 10 MB)</p>
-      <label className="mt-3 flex cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-slate-300 px-4 py-5 text-sm font-medium text-slate-600 transition hover:border-indigo-400 hover:text-indigo-600">
+      <label className="mt-3 flex cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-slate-300 px-4 py-5 text-sm font-medium text-slate-600 transition hover:border-blue-500 hover:text-blue-600">
         <span>{uploading ? "Uploading & indexing..." : "Choose a file"}</span>
         <input
           type="file"
