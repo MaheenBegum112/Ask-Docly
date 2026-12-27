@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.generation.gemini_client import generate_grounded_answer
 from app.ingestion.chunker import chunk_pages
+from app.ingestion.ocr import ocr_image_bytes
 from app.ingestion.pdf_extractor import extract_pdf_pages
 from app.models import (
     AskRequest,
@@ -78,8 +79,8 @@ async def upload_document(
         except Exception as exc:
             raise HTTPException(status_code=400, detail=f"Invalid PDF file: {exc}") from exc
     else:
-        # Image OCR will be added in Phase 6
-        pages = [(1, "")]
+        ocr_text = ocr_image_bytes(file_bytes)
+        pages = [(1, ocr_text)]
 
     chunks = chunk_pages(
         pages=pages,
